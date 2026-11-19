@@ -77,7 +77,7 @@ export const landingContent: Record<Language, LandingContent> = {
       badge: "WELCOME TO ECOGUIDE TRAINING",
       title: "Practice English. Guide with Confidence.",
       subtitle:
-        "An interactive platform designed for tourism students to improve their communication skills through realistic tour guide scenarios.",
+        "An interactive platform designed for ecotourism students to improve their communication skills through realistic tour guide scenarios.",
       cta: "Start Practicing",
     },
     howItWorks: {
@@ -185,7 +185,7 @@ export const landingContent: Record<Language, LandingContent> = {
       badge: "BIENVENIDO A ECOGUIDE TRAINING",
       title: "Practica inglés. Guía con confianza.",
       subtitle:
-        "Una plataforma interactiva diseñada para estudiantes de turismo que buscan mejorar sus habilidades de comunicación a través de escenarios reales de guía turístico.",
+        "Una plataforma interactiva diseñada para estudiantes de ecoturismo que buscan mejorar sus habilidades de comunicación a través de escenarios reales de guía turístico.",
       cta: "Comenzar a practicar",
     },
     howItWorks: {
