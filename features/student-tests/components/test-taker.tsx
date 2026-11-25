@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
@@ -13,7 +14,15 @@ import {
 import { StepProgress } from "@/components/ui/step-progress";
 import { useLanguageStore } from "@/store/language-store";
 import { useTranslatedTexts } from "@/features/translation/hooks/use-translated-texts";
+import {
+  QUESTION_TYPES,
+  toTrueFalseAnswer,
+  type TrueFalseAnswer,
+} from "@/types/question-type";
 import type { StudentQuestion } from "../types/student-test.types";
+import { WordOrderQuestion } from "./word-order-question";
+import { FillInBlankQuestion } from "./fill-in-blank-question";
+import { TrueFalseSwipeQuestion } from "./true-false-swipe-question";
 
 interface TestTakerProps {
   questions: StudentQuestion[];
@@ -59,14 +68,35 @@ const optionVariants = {
  * "Enviar examen" — el backend califica todo de una vez (ver
  * StudentTestsService.submit) y el resultado se revela después en
  * TestResults.
+ *
+ * Cada tipo de pregunta tiene su componente: opción múltiple (inline),
+ * ordenar palabras (WordOrderQuestion), completar el espacio
+ * (FillInBlankQuestion) y verdadero/falso para deslizar
+ * (TrueFalseSwipeQuestion).
+ *
+ * Las preguntas WORD_ORDER guardan además su oración en construcción
+ * (`arrangements`) para no perderla al navegar entre preguntas; solo
+ * cuentan como respondidas al presionar "Check sentence", que guarda la
+ * oración (palabras separadas por un espacio) como `studentAnswer`.
  */
 export function TestTaker({ questions, isSubmitting, onSubmit }: TestTakerProps) {
   const language = useLanguageStore((state) => state.language);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [arrangements, setArrangements] = useState<Record<string, number[]>>(
+    {},
+  );
 
   const currentQuestion = questions[currentIndex];
+  const questionType = currentQuestion.type;
+  const isWordOrder = questionType === QUESTION_TYPES.WORD_ORDER;
+  const isFillInBlank = questionType === QUESTION_TYPES.FILL_IN_BLANK;
+  const isTrueFalse = questionType === QUESTION_TYPES.TRUE_FALSE;
+  // En completar el espacio y verdadero/falso el enunciado se muestra
+  // dentro de su propio componente (oración con hueco / tarjeta).
+  const showQuestionHeading = !isFillInBlank && !isTrueFalse;
+  const currentArrangement = arrangements[currentQuestion.id] ?? [];
   const isFirst = currentIndex === 0;
   const isLast = currentIndex === questions.length - 1;
   const answeredCount = Object.keys(answers).length;
@@ -77,10 +107,16 @@ export function TestTaker({ questions, isSubmitting, onSubmit }: TestTakerProps)
   // El estado de respuestas y el envío al backend siempre usan el texto
   // ORIGINAL de las opciones (correctAnswer se valida server-side contra
   // ese texto) — solo lo que se muestra en pantalla pasa por la traducción.
-  const [translatedQuestion, ...translatedOptions] = useTranslatedTexts([
-    currentQuestion.question,
-    ...currentQuestion.options,
-  ]);
+  // "Completar el espacio" no se traduce: la oración con el hueco y sus
+  // fichas son el inglés que se practica. Las opciones de verdadero/falso
+  // son fijas ("true"/"false") y tampoco se traducen.
+  const textsToTranslate = isFillInBlank
+    ? []
+    : questionType === QUESTION_TYPES.MULTIPLE_CHOICE
+      ? [currentQuestion.question, ...currentQuestion.options]
+      : [currentQuestion.question];
+  const [translatedQuestion = currentQuestion.question, ...translatedOptions] =
+    useTranslatedTexts(textsToTranslate);
 
   function goTo(index: number) {
     setDirection(index > currentIndex ? 1 : -1);
@@ -89,6 +125,47 @@ export function TestTaker({ questions, isSubmitting, onSubmit }: TestTakerProps)
 
   function handleSelect(option: string) {
     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: option }));
+  }
+
+  function clearAnswer(questionId: string) {
+    setAnswers((prev) => {
+      if (prev[questionId] === undefined) return prev;
+      const next = { ...prev };
+      delete next[questionId];
+      return next;
+    });
+  }
+
+  /** Cualquier cambio a la oración la deja sin verificar otra vez. */
+  function handleArrangementChange(arrangement: number[]) {
+    setArrangements((prev) => ({ ...prev, [currentQuestion.id]: arrangement }));
+    clearAnswer(currentQuestion.id);
+  }
+
+  function handleCheckSentence() {
+    const sentence = currentArrangement
+      .map((wordIndex) => currentQuestion.words[wordIndex])
+      .join(" ");
+
+    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: sentence }));
+  }
+
+  function handleResetSentence() {
+    setArrangements((prev) => ({ ...prev, [currentQuestion.id]: [] }));
+    clearAnswer(currentQuestion.id);
+  }
+
+  function handleSelectBlankOption(option: string | undefined) {
+    if (option === undefined) {
+      clearAnswer(currentQuestion.id);
+      return;
+    }
+
+    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: option }));
+  }
+
+  function handleTrueFalseAnswer(answer: TrueFalseAnswer) {
+    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: answer }));
   }
 
   function handleSubmit() {
@@ -143,10 +220,58 @@ export function TestTaker({ questions, isSubmitting, onSubmit }: TestTakerProps)
               </AnimatePresence>
             </div>
 
-            <p className="text-base font-semibold leading-snug text-foreground sm:text-lg">
-              {translatedQuestion}
-            </p>
+            {currentQuestion.imageUrl && (
+              <motion.div
+                variants={optionVariants}
+                className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-surface-secondary sm:max-h-72"
+              >
+                <Image
+                  src={currentQuestion.imageUrl}
+                  alt=""
+                  fill
+                  sizes="(max-width: 768px) 100vw, 800px"
+                  className="object-cover"
+                />
+              </motion.div>
+            )}
 
+            {showQuestionHeading && (
+              <p className="text-base font-semibold leading-snug text-foreground sm:text-lg">
+                {translatedQuestion}
+              </p>
+            )}
+
+            {isFillInBlank ? (
+              <motion.div variants={optionVariants}>
+                <FillInBlankQuestion
+                  questionId={currentQuestion.id}
+                  sentence={currentQuestion.question}
+                  options={currentQuestion.options}
+                  selected={answers[currentQuestion.id]}
+                  onSelect={handleSelectBlankOption}
+                />
+              </motion.div>
+            ) : isTrueFalse ? (
+              <motion.div variants={optionVariants}>
+                <TrueFalseSwipeQuestion
+                  statement={translatedQuestion}
+                  selected={toTrueFalseAnswer(answers[currentQuestion.id])}
+                  onAnswer={handleTrueFalseAnswer}
+                />
+              </motion.div>
+            ) : isWordOrder ? (
+              <motion.div variants={optionVariants}>
+                <WordOrderQuestion
+                  questionId={currentQuestion.id}
+                  words={currentQuestion.words}
+                  arrangement={currentArrangement}
+                  isChecked={isCurrentAnswered}
+                  onArrangementChange={handleArrangementChange}
+                  onCheck={handleCheckSentence}
+                  onReset={handleResetSentence}
+                />
+              </motion.div>
+            ) : (
             <div className="flex flex-col gap-2.5">
               {currentQuestion.options.map((option, index) => {
                 const isSelected = answers[currentQuestion.id] === option;
@@ -209,6 +334,7 @@ export function TestTaker({ questions, isSubmitting, onSubmit }: TestTakerProps)
                 );
               })}
             </div>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

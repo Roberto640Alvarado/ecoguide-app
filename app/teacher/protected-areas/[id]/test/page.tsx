@@ -3,7 +3,6 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ClipboardCheck } from "lucide-react";
-import { Spinner } from "@heroui/react";
 import { useLanguageStore } from "@/store/language-store";
 import { useProtectedArea } from "@/features/protected-areas/hooks/use-protected-area";
 import { useTestByArea } from "@/features/tests/hooks/use-test-by-area";
@@ -11,6 +10,8 @@ import { useCreateTest } from "@/features/tests/hooks/use-create-test";
 import { useUpdateTest } from "@/features/tests/hooks/use-update-test";
 import { TestForm } from "@/features/tests/components/test-form";
 import type { TestFormValues } from "@/features/tests/schemas/test.schema";
+import { QUESTION_TYPES } from "@/types/question-type";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 /**
  * Config 1:1 del examen del área (ver TestsService en la API): un solo Test
@@ -67,9 +68,7 @@ export default function TestConfigPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="md" />
-        </div>
+        <EcoLoader />
       ) : !area ? (
         <p className="text-center text-sm text-muted">
           {language === "en"
@@ -89,8 +88,11 @@ export default function TestConfigPage() {
                     maxAttempts: test.maxAttempts,
                     passingScore: test.passingScore,
                     questions: test.questions.map((question) => ({
+                      type: question.type ?? QUESTION_TYPES.MULTIPLE_CHOICE,
                       question: question.question,
-                      options: question.options,
+                      imageUrl: question.imageUrl ?? undefined,
+                      options:
+                        question.options.length > 0 ? question.options : ["", ""],
                       correctAnswer: question.correctAnswer,
                       score: question.score,
                     })),

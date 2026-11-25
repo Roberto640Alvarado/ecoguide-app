@@ -19,3 +19,18 @@ export function updateTest(id: string, payload: Partial<TestFormValues>) {
 
   return apiPatch<Test>(`/tests/${id}`, rest);
 }
+
+/**
+ * Sube la imagen opcional de una pregunta (ej. situación de "ordenar
+ * palabras") a /upload-files. Mismo patrón que uploadFlashCardImage: se
+ * anula el Content-Type para que Axios envíe multipart/form-data.
+ */
+export function uploadTestQuestionImage(file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return apiPost<{ url: string }>("/upload-files", formData, {
+    params: { folder: "tests" },
+    headers: { "Content-Type": undefined },
+  });
+}

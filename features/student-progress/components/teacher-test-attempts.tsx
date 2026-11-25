@@ -6,6 +6,7 @@ import { Spinner } from "@heroui/react";
 import { CheckCircle2, ChevronDown, XCircle } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
 import { useStudentTestsForStudent } from "@/features/student-tests/hooks/use-student-tests-for-student";
+import { formatAnswerForDisplay } from "@/lib/utils/question-answer";
 
 interface TeacherTestAttemptsProps {
   studentId: string;
@@ -139,14 +140,22 @@ export function TeacherTestAttempts({
                         <p className="mt-1 text-xs text-muted">
                           {en ? "Answered" : "Respondió"}:{" "}
                           <span className="text-foreground">
-                            {answer.studentAnswer}
+                            {formatAnswerForDisplay(
+                              answer.type,
+                              answer.studentAnswer,
+                              language,
+                            )}
                           </span>
                         </p>
                         {!answer.isCorrect && (
                           <p className="text-xs text-muted">
                             {en ? "Correct answer" : "Respuesta correcta"}:{" "}
                             <span className="text-foreground">
-                              {answer.correctAnswer}
+                              {formatAnswerForDisplay(
+                                answer.type,
+                                answer.correctAnswer,
+                                language,
+                              )}
                             </span>
                           </p>
                         )}

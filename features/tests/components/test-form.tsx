@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { ToggleField } from "@/components/ui/toggle-field";
 import { useLanguageStore } from "@/store/language-store";
-import { QuestionBuilder } from "./question-builder";
+import { EMPTY_QUESTION, QuestionBuilder } from "./question-builder";
 import { testSchema, type TestFormValues } from "../schemas/test.schema";
 
 interface TestFormProps {
@@ -60,6 +60,7 @@ export function TestForm({
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<TestFormValues>({
     resolver: zodResolver(testSchema),
@@ -69,7 +70,7 @@ export function TestForm({
       description: "",
       maxAttempts: 3,
       passingScore: 60,
-      questions: [{ question: "", options: ["", ""], correctAnswer: "", score: 10 }],
+      questions: [{ ...EMPTY_QUESTION, score: 10 }],
       isActive: true,
     },
   });
@@ -185,8 +186,8 @@ export function TestForm({
         title={language === "en" ? "Questions" : "Preguntas"}
         description={
           language === "en"
-            ? "Multiple choice. Total possible score updates as you add questions."
-            : "Opción múltiple. El puntaje total posible se actualiza al agregar preguntas."
+            ? "Multiple choice, word order, fill in the blank or true/false — you can mix them. Total possible score updates as you add questions."
+            : "Opción múltiple, ordenar palabras, completar el espacio o verdadero/falso — puedes combinarlos. El puntaje total posible se actualiza al agregar preguntas."
         }
       >
         <div className="flex items-center justify-between rounded-lg bg-default-soft px-4 py-2.5 text-sm font-medium text-foreground">
@@ -194,7 +195,7 @@ export function TestForm({
           <span>{totalScore}</span>
         </div>
 
-        <QuestionBuilder control={control} errors={errors} />
+        <QuestionBuilder control={control} errors={errors} setValue={setValue} />
       </FormSection>
 
       <Controller

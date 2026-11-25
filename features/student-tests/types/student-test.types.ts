@@ -1,7 +1,17 @@
+import type { QuestionType } from "@/types/question-type";
+
+/**
+ * Pregunta para RESOLVERLA. En MULTIPLE_CHOICE trae `options` (y `words`
+ * vacío); en WORD_ORDER trae `words`, las palabras de la oración ya
+ * desordenadas por la API (y `options` vacío).
+ */
 export interface StudentQuestion {
   id: string;
+  type: QuestionType;
   question: string;
+  imageUrl: string | null;
   options: string[];
+  words: string[];
   score: number;
 }
 
@@ -22,6 +32,8 @@ export interface AnswerResult {
   questionId: string;
   studentAnswer: string;
   isCorrect: boolean;
+  /** Solo WORD_ORDER: la oración correcta, revelada después de calificar. */
+  correctSentence?: string | null;
 }
 
 export interface StudentTestResult {
@@ -39,7 +51,9 @@ export interface StudentTestResult {
 /** Uso del docente: incluye la pregunta, opciones y respuesta correcta. */
 export interface TeacherAnswerResult {
   questionId: string;
+  type: QuestionType;
   question: string;
+  imageUrl: string | null;
   options: string[];
   correctAnswer: string;
   studentAnswer: string;
