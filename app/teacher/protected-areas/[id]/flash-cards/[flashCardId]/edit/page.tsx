@@ -3,12 +3,12 @@
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, BookOpen } from "lucide-react";
-import { Spinner } from "@heroui/react";
 import { useLanguageStore } from "@/store/language-store";
 import { useFlashCard } from "@/features/flash-cards/hooks/use-flash-card";
 import { useUpdateFlashCard } from "@/features/flash-cards/hooks/use-update-flash-card";
 import { FlashCardForm } from "@/features/flash-cards/components/flash-card-form";
 import type { FlashCardFormValues } from "@/features/flash-cards/schemas/flash-card.schema";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 export default function EditFlashCardPage() {
   const params = useParams<{ id: string; flashCardId: string }>();
@@ -48,9 +48,7 @@ export default function EditFlashCardPage() {
 
       <div className="w-full rounded-3xl border border-border bg-surface p-6">
         {isLoading ? (
-          <div className="flex justify-center py-16">
-            <Spinner size="md" />
-          </div>
+          <EcoLoader />
         ) : !flashCard ? (
           <p className="text-center text-sm text-muted">
             {language === "en"

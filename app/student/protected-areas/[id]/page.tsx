@@ -4,7 +4,6 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Spinner } from "@heroui/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,6 +24,7 @@ import { useStudentAreaProgress } from "@/features/student-progress/hooks/use-st
 import { useEarnedAreaBadges } from "@/features/student-progress/hooks/use-earned-area-badges";
 import { richTextDisplayClassName, sanitizeRichText } from "@/lib/utils/rich-text";
 import { useTranslatedTexts } from "@/features/translation/hooks/use-translated-texts";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 export default function StudentProtectedAreaDetailPage() {
   const params = useParams<{ id: string }>();
@@ -41,9 +41,9 @@ export default function StudentProtectedAreaDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-24">
-        <Spinner size="md" />
-      </div>
+      <EcoLoader
+        message={language === "en" ? "Getting the area ready" : "Preparando el área"}
+      />
     );
   }
 

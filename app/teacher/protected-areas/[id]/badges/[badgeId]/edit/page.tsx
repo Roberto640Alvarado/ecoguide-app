@@ -3,12 +3,12 @@
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Medal } from "lucide-react";
-import { Spinner } from "@heroui/react";
 import { useLanguageStore } from "@/store/language-store";
 import { useBadge } from "@/features/badges/hooks/use-badge";
 import { useUpdateBadge } from "@/features/badges/hooks/use-update-badge";
 import { BadgeForm } from "@/features/badges/components/badge-form";
 import type { BadgeFormValues } from "@/features/badges/schemas/badge.schema";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 export default function EditBadgePage() {
   const params = useParams<{ id: string; badgeId: string }>();
@@ -48,9 +48,7 @@ export default function EditBadgePage() {
 
       <div className="w-full rounded-3xl border border-border bg-surface p-6">
         {isLoading ? (
-          <div className="flex justify-center py-16">
-            <Spinner size="md" />
-          </div>
+          <EcoLoader />
         ) : !badge ? (
           <p className="text-center text-sm text-muted">
             {language === "en" ? "Badge not found." : "Insignia no encontrada."}

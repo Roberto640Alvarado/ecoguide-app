@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, ClipboardCheck, Loader2, Lock } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Lock } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
 import { useProtectedArea } from "@/features/protected-areas/hooks/use-protected-area";
 import { useTestConfig } from "@/features/student-tests/hooks/use-test-config";
@@ -13,6 +13,7 @@ import { TestTaker } from "@/features/student-tests/components/test-taker";
 import { TestResults } from "@/features/student-tests/components/test-results";
 import type { StudentTestResult } from "@/features/student-tests/types/student-test.types";
 import { useTranslatedTexts } from "@/features/translation/hooks/use-translated-texts";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 /**
  * Runtime del estudiante para el examen 1:1 del área (ver /student-tests en
@@ -92,12 +93,9 @@ export default function StudentTestPage() {
       </motion.div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Loader2
-            className="h-6 w-6 animate-spin text-muted-foreground"
-            aria-hidden="true"
-          />
-        </div>
+        <EcoLoader
+          message={language === "en" ? "Getting your test ready" : "Preparando tu examen"}
+        />
       ) : !area ? (
         <p className="text-center text-sm text-muted">
           {language === "en"

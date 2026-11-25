@@ -3,7 +3,6 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Mic } from "lucide-react";
-import { Spinner } from "@heroui/react";
 import { useLanguageStore } from "@/store/language-store";
 import { useProtectedArea } from "@/features/protected-areas/hooks/use-protected-area";
 import { useSpeakingPracticeByArea } from "@/features/speaking-practices/hooks/use-speaking-practice-by-area";
@@ -11,6 +10,7 @@ import { useCreateSpeakingPractice } from "@/features/speaking-practices/hooks/u
 import { useUpdateSpeakingPractice } from "@/features/speaking-practices/hooks/use-update-speaking-practice";
 import { SpeakingPracticeForm } from "@/features/speaking-practices/components/speaking-practice-form";
 import type { SpeakingPracticeFormValues } from "@/features/speaking-practices/schemas/speaking-practice.schema";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 /**
  * Config 1:1 de la práctica de speaking del área (ver
@@ -73,9 +73,7 @@ export default function SpeakingPracticeConfigPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="md" />
-        </div>
+        <EcoLoader />
       ) : !area ? (
         <p className="text-center text-sm text-muted">
           {language === "en"

@@ -1,11 +1,11 @@
 "use client";
 
-import { Spinner } from "@heroui/react";
 import { TrendingUp } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
 import { useStudentProgressOverview } from "../hooks/use-student-progress-overview";
 import { StudentProgressAreaCard } from "./student-progress-area-card";
 import { BadgeUnlockWatcher } from "./badge-unlock-watcher";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 /**
  * Lista completa del avance del estudiante en cada área protegida publicada
@@ -21,9 +21,9 @@ export function StudentProgressOverview() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-16">
-        <Spinner size="md" />
-      </div>
+      <EcoLoader
+        message={language === "en" ? "Loading your progress" : "Cargando tu progreso"}
+      />
     );
   }
 

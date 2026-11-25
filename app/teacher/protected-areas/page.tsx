@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { Spinner } from "@heroui/react";
 import type { DriveStep } from "driver.js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +22,7 @@ import { PaginationControls } from "@/components/ui/pagination-controls";
 import { usePageTour } from "@/hooks/use-page-tour";
 import { useProtectedAreas } from "@/features/protected-areas/hooks/use-protected-areas";
 import { ProtectedAreaCard } from "@/features/protected-areas/components/protected-area-card";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 const PAGE_SIZE = 12;
 
@@ -309,9 +309,7 @@ export default function TeacherProtectedAreasPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="md" />
-        </div>
+        <EcoLoader />
       ) : data && data.items.length > 0 ? (
         <div
           data-tour="grid"

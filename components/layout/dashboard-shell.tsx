@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Loader2, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useAuthStore } from "@/store/auth-store";
 import { useLanguageStore } from "@/store/language-store";
 import { Separator } from "@/components/ui/separator";
@@ -13,6 +13,7 @@ import { LanguageSwitch } from "@/components/layout/language-switch";
 import { ThemeSwitch } from "@/components/layout/theme-switch";
 import { UserMenu } from "@/components/layout/user-menu";
 import { BrandLogo, BrandWordmark } from "@/components/brand/brand-logo";
+import { EcoLoader } from "@/components/ui/eco-loader";
 import {
   PageTitleProvider,
   usePageTitleContext,
@@ -169,14 +170,7 @@ export function DashboardShell({
   // fuerza un redirect a /login antes de que la hidratación alcance a
   // completarse.
   if (!isHydrated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2
-          className="size-6 animate-spin text-muted-foreground"
-          aria-hidden="true"
-        />
-      </div>
-    );
+    return <EcoLoader fullScreen />;
   }
 
   return (

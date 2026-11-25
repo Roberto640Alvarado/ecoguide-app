@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Spinner } from "@heroui/react";
 import { MapPinned, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { DriveStep } from "driver.js";
@@ -16,6 +15,7 @@ import { useStudentProgressOverview } from "@/features/student-progress/hooks/us
 import type { StudentAreaProgress } from "@/features/student-progress/types/student-progress.types";
 import { stripHtmlToText } from "@/lib/utils/rich-text";
 import { useTranslatedTexts } from "@/features/translation/hooks/use-translated-texts";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 const ProtectedAreasMap = dynamic(
   () =>
@@ -26,7 +26,7 @@ const ProtectedAreasMap = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-72 w-full items-center justify-center rounded-3xl border border-border bg-surface-secondary sm:h-[26rem]">
-        <Spinner size="md" />
+        <EcoLoader size="sm" className="py-0" />
       </div>
     ),
   },
@@ -183,9 +183,9 @@ export default function StudentProtectedAreasPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-10">
-          <Spinner size="md" />
-        </div>
+        <EcoLoader
+          message={language === "en" ? "Exploring protected areas" : "Explorando las áreas protegidas"}
+        />
       ) : filteredAreas.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted">
           {language === "en"

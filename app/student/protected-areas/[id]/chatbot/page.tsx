@@ -17,6 +17,7 @@ import { ConversationList } from "@/features/chatbot-conversations/components/co
 import { ChatWindow } from "@/features/chatbot-conversations/components/chat-window";
 import { getErrorMessage } from "@/features/chatbot-conversations/utils/get-error-message";
 import type { ChatbotConversation } from "@/features/chatbot-conversations/types/chatbot-conversation.types";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 /**
  * El chat ocupa todo el alto disponible del viewport (menos el header del
@@ -98,9 +99,9 @@ export default function StudentChatbotPage() {
       </motion.div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="size-6 animate-spin text-muted" aria-hidden="true" />
-        </div>
+        <EcoLoader
+          message={language === "en" ? "Your guide is on the way" : "Tu guía va en camino"}
+        />
       ) : !area ? (
         <p className="text-center text-sm text-muted">
           {language === "en"

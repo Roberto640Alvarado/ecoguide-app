@@ -3,7 +3,6 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, MessageCircle } from "lucide-react";
-import { Spinner } from "@heroui/react";
 import { useLanguageStore } from "@/store/language-store";
 import { useProtectedArea } from "@/features/protected-areas/hooks/use-protected-area";
 import { useChatbotConfigByArea } from "@/features/chatbot/hooks/use-chatbot-config-by-area";
@@ -11,6 +10,7 @@ import { useCreateChatbotConfig } from "@/features/chatbot/hooks/use-create-chat
 import { useUpdateChatbotConfig } from "@/features/chatbot/hooks/use-update-chatbot-config";
 import { ChatbotConfigForm } from "@/features/chatbot/components/chatbot-config-form";
 import type { ChatbotConfigFormValues } from "@/features/chatbot/schemas/chatbot-config.schema";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 /**
  * Config 1:1 del chatbot del área (ver ChatbotConfigsService en la API). Si
@@ -70,9 +70,7 @@ export default function ChatbotConfigPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="md" />
-        </div>
+        <EcoLoader />
       ) : !area ? (
         <p className="text-center text-sm text-muted">
           {language === "en"

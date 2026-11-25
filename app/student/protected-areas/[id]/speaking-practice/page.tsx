@@ -22,6 +22,7 @@ import { CallBackdrop } from "@/features/speaking-results/components/call-backdr
 import { SpeakingHistoryList } from "@/features/speaking-results/components/speaking-history-list";
 import { useStartSpeakingResult } from "@/features/speaking-results/hooks/use-start-speaking-result";
 import type { SpeakingResult } from "@/features/speaking-results/types/speaking-result.types";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 export default function StudentSpeakingPracticePage() {
   const params = useParams<{ id: string }>();
@@ -96,9 +97,9 @@ export default function StudentSpeakingPracticePage() {
       </motion.div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="size-6 animate-spin text-muted" aria-hidden="true" />
-        </div>
+        <EcoLoader
+          message={language === "en" ? "Warming up the microphone" : "Calentando el micrófono"}
+        />
       ) : !area ? (
         <p className="text-center text-sm text-muted">
           {en ? "Protected area not found." : "Área protegida no encontrada."}

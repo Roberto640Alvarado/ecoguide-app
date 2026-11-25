@@ -3,11 +3,12 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, Loader2 } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
 import { useProtectedArea } from "@/features/protected-areas/hooks/use-protected-area";
 import { useFlashCards } from "@/features/flash-cards/hooks/use-flash-cards";
 import { FlashCardDeck } from "@/features/flash-cards/components/flash-card-deck";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 // Límite máximo permitido por PaginationQueryDto en la API: alcanza de
 // sobra para traer el mazo completo de un área en una sola petición, sin
@@ -58,12 +59,9 @@ export default function StudentFlashCardsPage() {
       </motion.div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Loader2
-            className="h-6 w-6 animate-spin text-muted-foreground"
-            aria-hidden="true"
-          />
-        </div>
+        <EcoLoader
+          message={language === "en" ? "Shuffling your flashcards" : "Barajando tus flashcards"}
+        />
       ) : (
         <motion.div
           initial={{ opacity: 0, y: 16 }}

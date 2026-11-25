@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Spinner } from "@heroui/react";
 import { TrendingUp } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -10,6 +9,7 @@ import { useStudentProgressOverviewForStudent } from "../hooks/use-student-progr
 import { StudentProgressAreaCard } from "./student-progress-area-card";
 import { TeacherAreaListRow } from "./teacher-area-list-row";
 import { TeacherAreaDrillDown } from "./teacher-area-drill-down";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 interface TeacherStudentProgressListProps {
   studentId: string;
@@ -40,9 +40,7 @@ export function TeacherStudentProgressList({
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-16">
-        <Spinner size="md" />
-      </div>
+      <EcoLoader />
     );
   }
 

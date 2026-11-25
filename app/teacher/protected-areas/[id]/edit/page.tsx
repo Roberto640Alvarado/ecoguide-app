@@ -3,12 +3,13 @@
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, MapPinned } from "lucide-react";
-import { Button, Spinner } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { useLanguageStore } from "@/store/language-store";
 import { useProtectedArea } from "@/features/protected-areas/hooks/use-protected-area";
 import { useUpdateProtectedArea } from "@/features/protected-areas/hooks/use-update-protected-area";
 import { ProtectedAreaForm } from "@/features/protected-areas/components/protected-area-form";
 import type { ProtectedAreaFormValues } from "@/features/protected-areas/schemas/protected-area.schema";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 export default function EditProtectedAreaPage() {
   const params = useParams<{ id: string }>();
@@ -54,9 +55,7 @@ export default function EditProtectedAreaPage() {
 
       <div className="w-full rounded-3xl border border-border bg-surface p-6">
         {isLoading ? (
-          <div className="flex justify-center py-16">
-            <Spinner size="md" />
-          </div>
+          <EcoLoader />
         ) : !area ? (
           <p className="text-center text-sm text-muted">
             {language === "en"
