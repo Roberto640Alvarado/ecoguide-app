@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -22,7 +23,8 @@ import { useStudentProgressOverview } from "@/features/student-progress/hooks/us
 import { useAllEarnedBadges } from "@/features/student-progress/hooks/use-all-earned-badges";
 import { StudentProgressAreaCard } from "@/features/student-progress/components/student-progress-area-card";
 import { useTranslatedText } from "@/features/translation/hooks/use-translated-texts";
-import type { Badge } from "@/features/badges/types/badge.types";
+import type { EarnedBadge } from "@/features/badges/types/badge.types";
+import { BadgeCertificateDialog } from "@/features/badges/components/badge-certificate-dialog";
 
 interface StatCardProps {
   icon: typeof TrendingUp;
@@ -96,6 +98,7 @@ export default function StudentDashboardPage() {
   const { data: overview, isLoading: isOverviewLoading } =
     useStudentProgressOverview({ limit: 100 });
   const { data: badges, isLoading: isBadgesLoading } = useAllEarnedBadges();
+  const [certificateBadge, setCertificateBadge] = useState<EarnedBadge | null>(null);
 
   const items = overview?.items ?? [];
   const areasStarted = items.filter((item) => item.stepsCompleted > 0).length;
@@ -140,6 +143,10 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="flex flex-col gap-8">
+      <BadgeCertificateDialog
+        badge={certificateBadge}
+        onClose={() => setCertificateBadge(null)}
+      />
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -335,11 +342,23 @@ export default function StudentDashboardPage() {
             {en ? "My badges" : "Mis insignias"}
           </h2>
         </div>
+        {badgesCount > 0 && (
+          <p className="-mt-2 text-xs text-muted">
+            {en
+              ? "Tap a badge to download or share its certificate."
+              : "Toca una insignia para descargar o compartir su certificado."}
+          </p>
+        )}
 
         {badgesCount > 0 ? (
           <div className="flex gap-4 overflow-x-auto pb-1">
             {badges!.map((badge, index) => (
-              <BadgeStripItem key={badge.id} badge={badge} index={index} />
+              <BadgeStripItem
+                key={badge.id}
+                badge={badge}
+                index={index}
+                onOpenCertificate={setCertificateBadge}
+              />
             ))}
           </div>
         ) : !isBadgesLoading ? (
@@ -357,15 +376,25 @@ export default function StudentDashboardPage() {
   );
 }
 
-function BadgeStripItem({ badge, index }: { badge: Badge; index: number }) {
+interface BadgeStripItemProps {
+  badge: EarnedBadge;
+  index: number;
+  onOpenCertificate: (badge: EarnedBadge) => void;
+}
+
+/** Insignia ganada; al tocarla se abre su certificado (descargar/compartir). */
+function BadgeStripItem({ badge, index, onOpenCertificate }: BadgeStripItemProps) {
   const translatedName = useTranslatedText(badge.name);
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
+      onClick={() => onOpenCertificate(badge)}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="flex w-24 shrink-0 flex-col items-center gap-2 text-center"
+      whileHover={{ y: -2 }}
+      className="flex w-24 shrink-0 flex-col items-center gap-2 rounded-xl p-1 text-center outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       {badge.imageUrl ? (
         <Image
@@ -383,6 +412,6 @@ function BadgeStripItem({ badge, index }: { badge: Badge; index: number }) {
       <p className="line-clamp-2 text-xs font-medium text-foreground">
         {translatedName}
       </p>
-    </motion.div>
+    </motion.button>
   );
 }

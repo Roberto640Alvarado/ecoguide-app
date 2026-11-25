@@ -8,9 +8,12 @@ import { Award, Check, PartyPopper, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguageStore } from "@/store/language-store";
 import { useTranslatedTexts } from "@/features/translation/hooks/use-translated-texts";
+import { QUESTION_TYPES } from "@/types/question-type";
+import { splitAroundBlank, splitSentenceIntoWords } from "@/lib/utils/sentence";
+import { formatAnswerForDisplay } from "@/lib/utils/question-answer";
 import { useCheckAreaBadges } from "@/features/student-progress/hooks/use-check-area-badges";
 import { BadgeUnlockDialog } from "@/features/badges/components/badge-unlock-dialog";
-import type { Badge } from "@/features/badges/types/badge.types";
+import type { EarnedBadge } from "@/features/badges/types/badge.types";
 import type {
   AnswerResult,
   StudentQuestion,
@@ -49,6 +52,75 @@ function bigConfetti() {
   confetti({ ...shared, particleCount: 55, spread: 70, angle: 120, origin: { x: 0.9, y: 0.75 } });
 }
 
+interface SentenceWordsProps {
+  label: string;
+  sentence: string;
+  /** Palabras de la otra oración, para resaltar las posiciones que no coinciden. */
+  compareWith?: string[];
+  tone: "student" | "correct";
+}
+
+/** Una oración como fila de fichas; en la del estudiante se marcan las palabras fuera de lugar. */
+function SentenceWords({ label, sentence, compareWith, tone }: SentenceWordsProps) {
+  const words = splitSentenceIntoWords(sentence);
+
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-xs text-muted">{label}</span>
+      <div className="flex flex-wrap gap-1">
+        {words.map((word, index) => {
+          const isMismatch =
+            tone === "student" &&
+            compareWith !== undefined &&
+            word.toLowerCase() !== compareWith[index]?.toLowerCase();
+
+          return (
+            <span
+              key={`${word}-${index}`}
+              className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
+                tone === "correct"
+                  ? "border-success-soft-foreground/40 bg-surface text-success-soft-foreground"
+                  : isMismatch
+                    ? "border-danger-soft-foreground/50 bg-surface text-danger-soft-foreground line-through decoration-1"
+                    : "border-border bg-surface text-foreground"
+              }`}
+            >
+              {word}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+interface FilledBlankSentenceProps {
+  sentence: string;
+  answer: string;
+  isCorrect: boolean;
+}
+
+/** La oración de "completar el espacio" con la ficha que eligió el estudiante dentro del hueco. */
+function FilledBlankSentence({ sentence, answer, isCorrect }: FilledBlankSentenceProps) {
+  const parts = splitAroundBlank(sentence) ?? { before: `${sentence} `, after: "" };
+
+  return (
+    <p className="text-sm font-medium leading-7 text-foreground">
+      {parts.before}
+      <span
+        className={`mx-0.5 inline-flex items-center rounded-md border px-2 align-middle text-xs font-semibold leading-6 ${
+          isCorrect
+            ? "border-success-soft-foreground/40 bg-surface text-success-soft-foreground"
+            : "border-danger-soft-foreground/50 bg-surface text-danger-soft-foreground line-through decoration-1"
+        }`}
+      >
+        {answer || "?"}
+      </span>
+      {parts.after}
+    </p>
+  );
+}
+
 interface ResultRowProps {
   question: StudentQuestion;
   answer: AnswerResult;
@@ -63,10 +135,22 @@ interface ResultRowProps {
  */
 function ResultRow({ question, answer, index }: ResultRowProps) {
   const language = useLanguageStore((state) => state.language);
-  const [translatedQuestion, translatedAnswer] = useTranslatedTexts([
-    question.question,
-    answer.studentAnswer,
-  ]);
+  const en = language === "en";
+  const isWordOrder = question.type === QUESTION_TYPES.WORD_ORDER;
+  const isFillInBlank = question.type === QUESTION_TYPES.FILL_IN_BLANK;
+  const isTrueFalse = question.type === QUESTION_TYPES.TRUE_FALSE;
+  // Solo se traduce lo que no es inglés practicado: la oración armada, la
+  // oración con el hueco y "true"/"false" se muestran tal cual.
+  const [translatedQuestion = question.question, translatedAnswer] =
+    useTranslatedTexts(
+      isFillInBlank
+        ? []
+        : isWordOrder || isTrueFalse
+          ? [question.question]
+          : [question.question, answer.studentAnswer],
+    );
+
+  const correctSentence = answer.correctSentence ?? "";
 
   useEffect(() => {
     if (answer.isCorrect) {
@@ -105,12 +189,43 @@ function ResultRow({ question, answer, index }: ResultRowProps) {
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         )}
       </span>
-      <div className="flex flex-col gap-0.5">
-        <p className="text-sm font-medium text-foreground">{translatedQuestion}</p>
-        <p className="text-xs text-muted">
-          {language === "en" ? "Your answer: " : "Tu respuesta: "}
-          {translatedAnswer || (language === "en" ? "(empty)" : "(vacío)")}
-        </p>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        {isFillInBlank ? (
+          <FilledBlankSentence
+            sentence={question.question}
+            answer={answer.studentAnswer}
+            isCorrect={answer.isCorrect}
+          />
+        ) : (
+          <p className="text-sm font-medium text-foreground">{translatedQuestion}</p>
+        )}
+        {isFillInBlank ? null : isTrueFalse ? (
+          <p className="text-xs text-muted">
+            {en ? "Your answer: " : "Tu respuesta: "}
+            {formatAnswerForDisplay(question.type, answer.studentAnswer, language)}
+          </p>
+        ) : isWordOrder ? (
+          <div className="mt-1.5 flex flex-col gap-2">
+            <SentenceWords
+              label={language === "en" ? "Your sentence" : "Tu oración"}
+              sentence={answer.studentAnswer}
+              compareWith={splitSentenceIntoWords(correctSentence)}
+              tone="student"
+            />
+            {correctSentence && (
+              <SentenceWords
+                label={language === "en" ? "Correct sentence" : "Oración correcta"}
+                sentence={correctSentence}
+                tone="correct"
+              />
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-muted">
+            {language === "en" ? "Your answer: " : "Tu respuesta: "}
+            {translatedAnswer || (language === "en" ? "(empty)" : "(vacío)")}
+          </p>
+        )}
       </div>
     </motion.div>
   );
@@ -120,9 +235,11 @@ function ResultRow({ question, answer, index }: ResultRowProps) {
  * Revela el resultado pregunta por pregunta (con confeti si acertó / sacudida
  * si falló) y, al terminar, muestra la nota final con una animación de
  * "lo lograste" (confeti grande) o "sigue practicando" (icono con rebote),
- * más cuántos intentos lleva usados y le quedan. `correctAnswer` nunca pasa
- * por este componente — solo se conoce si cada respuesta propia fue
- * correcta o no (ver AnswerResponseDoc en la API).
+ * más cuántos intentos lleva usados y le quedan. En opción múltiple
+ * `correctAnswer` nunca pasa por este componente — solo se sabe si cada
+ * respuesta propia fue correcta o no (ver AnswerResponseDoc en la API). En
+ * ordenar palabras la API sí devuelve `correctSentence` después de
+ * calificar, y se muestra junto a la oración que armó el estudiante.
  */
 export function TestResults({
   questions,
@@ -139,7 +256,7 @@ export function TestResults({
   const attemptsRemaining = Math.max(0, maxAttempts - result.attempt);
 
   const { mutate: checkAreaBadges } = useCheckAreaBadges();
-  const [justUnlocked, setJustUnlocked] = useState<Badge[]>([]);
+  const [justUnlocked, setJustUnlocked] = useState<EarnedBadge[]>([]);
   const hasCheckedBadgesRef = useRef(false);
 
   useEffect(() => {

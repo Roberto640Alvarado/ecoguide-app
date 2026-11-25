@@ -8,6 +8,17 @@ export interface Badge {
   createdAt: string;
 }
 
+/**
+ * Insignia que el estudiante ya ganó, con los datos del otorgamiento que
+ * usa su certificado (ver EarnedBadgeResponseDoc en la API).
+ */
+export interface EarnedBadge extends Badge {
+  /** Id del otorgamiento; se muestra como folio del certificado. */
+  certificateId: string;
+  earnedAt: string;
+  protectedAreaName: string;
+}
+
 export interface FindBadgesParams {
   protectedAreaId: string;
   page?: number;
@@ -24,6 +35,6 @@ export interface FindBadgesParams {
  */
 export interface BadgeAwardResult {
   completed: boolean;
-  justUnlocked: Badge[];
-  earnedBadges: Badge[];
+  justUnlocked: EarnedBadge[];
+  earnedBadges: EarnedBadge[];
 }

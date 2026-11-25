@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCheckAreaBadges } from "../hooks/use-check-area-badges";
 import { BadgeUnlockDialog } from "@/features/badges/components/badge-unlock-dialog";
-import type { Badge } from "@/features/badges/types/badge.types";
+import type { EarnedBadge } from "@/features/badges/types/badge.types";
 
 interface BadgeUnlockWatcherProps {
   /** Ids de las áreas visibles en la vista actual de avance del estudiante. */
@@ -21,7 +21,7 @@ export function BadgeUnlockWatcher({
 }: BadgeUnlockWatcherProps) {
   const { mutate: checkAreaBadges } = useCheckAreaBadges();
   const checkedIdsRef = useRef<Set<string>>(new Set());
-  const [queue, setQueue] = useState<Badge[]>([]);
+  const [queue, setQueue] = useState<EarnedBadge[]>([]);
 
   useEffect(() => {
     for (const protectedAreaId of protectedAreaIds) {

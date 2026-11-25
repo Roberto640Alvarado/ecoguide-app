@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Button, Spinner, toast } from "@heroui/react";
+import { Button, toast } from "@heroui/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,6 +14,7 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
+  FileBadge,
   Lock,
   Medal,
   MessagesSquare,
@@ -27,12 +28,14 @@ import { useEarnedAreaBadges } from "@/features/student-progress/hooks/use-earne
 import { useCheckAreaBadges } from "@/features/student-progress/hooks/use-check-area-badges";
 import { useSpeakingResultsByArea } from "@/features/speaking-results/hooks/use-speaking-results-by-area";
 import { BadgeUnlockDialog } from "@/features/badges/components/badge-unlock-dialog";
-import type { Badge } from "@/features/badges/types/badge.types";
+import { BadgeCertificateDialog } from "@/features/badges/components/badge-certificate-dialog";
+import type { EarnedBadge } from "@/features/badges/types/badge.types";
 import type { StudentAreaProgress } from "@/features/student-progress/types/student-progress.types";
 import {
   useTranslatedText,
   useTranslatedTexts,
 } from "@/features/translation/hooks/use-translated-texts";
+import { EcoLoader } from "@/components/ui/eco-loader";
 
 type StepStatus = "locked" | "available" | "done" | "unconfigured";
 
@@ -145,11 +148,22 @@ function scoreColorClass(score: number) {
   return "bg-danger-soft text-danger-soft-foreground";
 }
 
-function EarnedBadgeItem({ badge }: { badge: Badge }) {
+interface EarnedBadgeItemProps {
+  badge: EarnedBadge;
+  onOpenCertificate: (badge: EarnedBadge) => void;
+}
+
+/** Insignia ganada; al tocarla se abre su certificado (descargar/compartir). */
+function EarnedBadgeItem({ badge, onOpenCertificate }: EarnedBadgeItemProps) {
+  const language = useLanguageStore((state) => state.language);
   const translatedName = useTranslatedText(badge.name);
 
   return (
-    <div className="flex flex-col items-center gap-1.5">
+    <button
+      type="button"
+      onClick={() => onOpenCertificate(badge)}
+      className="group flex flex-col items-center gap-1.5 rounded-2xl p-2 outline-none transition-colors hover:bg-success-soft/30 focus-visible:ring-2 focus-visible:ring-accent"
+    >
       <div className="relative">
         <div
           className="absolute inset-0 -z-10 rounded-full bg-warning-soft blur-xl"
@@ -161,7 +175,7 @@ function EarnedBadgeItem({ badge }: { badge: Badge }) {
             alt={badge.name}
             width={80}
             height={80}
-            className="h-20 w-20 rounded-full border-4 border-surface object-contain shadow-lg"
+            className="h-20 w-20 rounded-full border-4 border-surface object-contain shadow-lg transition-transform group-hover:scale-105"
           />
         ) : (
           <span className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-surface bg-warning-soft text-warning-soft-foreground shadow-lg">
@@ -172,7 +186,11 @@ function EarnedBadgeItem({ badge }: { badge: Badge }) {
       <p className="text-sm font-semibold text-foreground">
         {translatedName}
       </p>
-    </div>
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
+        <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
+        {language === "en" ? "View certificate" : "Ver certificado"}
+      </span>
+    </button>
   );
 }
 
@@ -195,7 +213,8 @@ export default function StudentAreaTourPage() {
     earnedBadges?.[0]?.name ?? "",
   ]);
 
-  const [justUnlocked, setJustUnlocked] = useState<Badge[]>([]);
+  const [justUnlocked, setJustUnlocked] = useState<EarnedBadge[]>([]);
+  const [certificateBadge, setCertificateBadge] = useState<EarnedBadge | null>(null);
   const hasCheckedRef = useRef(false);
 
   const isLoading = isLoadingArea || isLoadingProgress;
@@ -273,6 +292,10 @@ export default function StudentAreaTourPage() {
         badge={justUnlocked[0] ?? null}
         onClose={() => setJustUnlocked((prev) => prev.slice(1))}
       />
+      <BadgeCertificateDialog
+        badge={certificateBadge}
+        onClose={() => setCertificateBadge(null)}
+      />
 
       <Link
         href={`/student/protected-areas/${params.id}`}
@@ -306,9 +329,9 @@ export default function StudentAreaTourPage() {
       </motion.div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="md" />
-        </div>
+        <EcoLoader
+          message={language === "en" ? "Getting your tour ready" : "Preparando tu recorrido"}
+        />
       ) : (
         <>
           <motion.div
@@ -458,7 +481,11 @@ export default function StudentAreaTourPage() {
                     {earnedBadges && earnedBadges.length > 0 ? (
                       <div className="flex flex-wrap items-center justify-center gap-4">
                         {earnedBadges.map((badge) => (
-                          <EarnedBadgeItem key={badge.id} badge={badge} />
+                          <EarnedBadgeItem
+                            key={badge.id}
+                            badge={badge}
+                            onOpenCertificate={setCertificateBadge}
+                          />
                         ))}
                       </div>
                     ) : (
@@ -523,14 +550,26 @@ export default function StudentAreaTourPage() {
                     )}
                   </div>
 
-                  <Button
-                    variant="primary"
-                    className="gap-1.5 self-center"
-                    onPress={handleShare}
-                  >
-                    <Share2 className="h-4 w-4" aria-hidden="true" />
-                    {en ? "Share achievement" : "Compartir logro"}
-                  </Button>
+                  <div className="flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
+                    {earnedBadges && earnedBadges.length > 0 && (
+                      <Button
+                        variant="primary"
+                        className="gap-1.5"
+                        onPress={() => setCertificateBadge(earnedBadges[0])}
+                      >
+                        <FileBadge className="h-4 w-4" aria-hidden="true" />
+                        {en ? "Download certificate" : "Descargar certificado"}
+                      </Button>
+                    )}
+                    <Button
+                      variant={earnedBadges && earnedBadges.length > 0 ? "outline" : "primary"}
+                      className="gap-1.5"
+                      onPress={handleShare}
+                    >
+                      <Share2 className="h-4 w-4" aria-hidden="true" />
+                      {en ? "Share achievement" : "Compartir logro"}
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <div className="flex flex-1 flex-col gap-1 rounded-2xl border border-border bg-surface p-4 pb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

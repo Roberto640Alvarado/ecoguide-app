@@ -14,11 +14,12 @@ import {
 import { Medal } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
 import { useTranslatedTexts } from "@/features/translation/hooks/use-translated-texts";
-import type { Badge } from "../types/badge.types";
+import type { EarnedBadge } from "../types/badge.types";
+import { BadgeCertificateActions } from "./badge-certificate-actions";
 
 interface BadgeUnlockDialogProps {
   /** Insignia a celebrar. `null` mantiene el modal cerrado. */
-  badge: Badge | null;
+  badge: EarnedBadge | null;
   /** Se llama al cerrar (botón o click afuera) — el padre debe pasar a
    * `null` o avanzar a la siguiente insignia de la cola. */
   onClose: () => void;
@@ -62,6 +63,7 @@ function launchConfetti() {
  * usa `useOverlayState` + `ModalRoot state={state}` (ver form-modal.tsx para
  * el patrón habitual con trigger) porque acá la apertura la decide el
  * padre — normalmente justo después de terminar el recorrido de un área.
+ * Incluye los botones para descargar el certificado en PDF o compartirlo.
  */
 export function BadgeUnlockDialog({ badge, onClose }: BadgeUnlockDialogProps) {
   const language = useLanguageStore((state) => state.language);
@@ -130,9 +132,18 @@ export function BadgeUnlockDialog({ badge, onClose }: BadgeUnlockDialogProps) {
                   </p>
                 )}
 
+                <div className="flex w-full flex-col gap-2">
+                  <p className="text-xs text-muted">
+                    {en
+                      ? "Get your certificate or share your achievement."
+                      : "Descarga tu certificado o comparte tu logro."}
+                  </p>
+                  <BadgeCertificateActions badge={badge} badgeName={translatedName} />
+                </div>
+
                 <Button
-                  variant="primary"
-                  className="mt-1 w-full"
+                  variant="ghost"
+                  className="w-full"
                   onPress={() => state.close()}
                 >
                   {en ? "Awesome!" : "¡Genial!"}

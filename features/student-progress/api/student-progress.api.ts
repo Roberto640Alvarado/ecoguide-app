@@ -1,8 +1,8 @@
 import { apiGet, apiPost } from "@/lib/api/client";
 import type { PaginatedResult } from "@/types/api";
 import type {
-  Badge,
   BadgeAwardResult,
+  EarnedBadge,
 } from "@/features/badges/types/badge.types";
 import type {
   FindStudentProgressParams,
@@ -41,12 +41,12 @@ export function checkAreaBadges(protectedAreaId: string) {
 
 /** Insignias que el estudiante ya obtuvo en un área (sin otorgar nada nuevo). */
 export function fetchEarnedAreaBadges(protectedAreaId: string) {
-  return apiGet<Badge[]>(`/student-progress/by-area/${protectedAreaId}/badges`);
+  return apiGet<EarnedBadge[]>(`/student-progress/by-area/${protectedAreaId}/badges`);
 }
 
 /** Todas las insignias que el estudiante ya obtuvo, en cualquier área. */
 export function fetchAllEarnedBadges() {
-  return apiGet<Badge[]>("/student-progress/badges");
+  return apiGet<EarnedBadge[]>("/student-progress/badges");
 }
 
 /** Uso del docente: avance de un estudiante específico en todas sus áreas. */
