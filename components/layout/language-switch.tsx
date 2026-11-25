@@ -12,6 +12,9 @@ const OPTIONS: { value: Language; short: string; name: string }[] = [
  * Selector de idioma de la interfaz como control segmentado: se ven las dos
  * opciones a la vez y la activa queda marcada (antes era un botón que
  * mostraba el idioma al que se iba a cambiar, lo que confundía).
+ *
+ * Colores de marca: fondo blanco con borde verde, la opción activa en verde
+ * sólido con texto blanco y la inactiva en texto verde.
  */
 export function LanguageSwitch() {
   const language = useLanguageStore((state) => state.language);
@@ -22,7 +25,7 @@ export function LanguageSwitch() {
     <div
       role="radiogroup"
       aria-label={language === "en" ? "Language" : "Idioma"}
-      className="relative flex h-[30px] items-center rounded-full border border-border bg-muted/60 p-0.5"
+      className="relative flex h-[30px] items-center rounded-full border border-accent/40 bg-surface p-0.5 shadow-sm"
     >
       {OPTIONS.map((option) => {
         const isActive = option.value === language;
@@ -37,14 +40,16 @@ export function LanguageSwitch() {
             title={option.name}
             onClick={() => setLanguage(option.value)}
             className={`relative h-full min-w-10 rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 ${
-              isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              isActive
+                ? "text-accent-foreground"
+                : "text-accent hover:bg-accent-soft/60"
             }`}
           >
             {isActive && (
               <motion.span
                 layoutId="language-switch-indicator"
                 aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                className="absolute inset-0 rounded-full bg-accent shadow-sm"
                 transition={
                   reduceMotion
                     ? { duration: 0 }
