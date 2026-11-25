@@ -58,7 +58,7 @@ export function OptionsListField({
               placeholder={
                 language === "en" ? `Option ${index + 1}` : `Opción ${index + 1}`
               }
-              className="py-2.5 sm:py-3 px-4 block flex-1 bg-layer border border-layer-line rounded-lg sm:text-sm text-foreground placeholder:text-muted-foreground-1 focus:outline-hidden focus:border-primary-focus focus:ring-1 focus:ring-primary-focus disabled:opacity-50 disabled:pointer-events-none"
+              className="py-2.5 sm:py-3 px-4 block min-w-0 flex-1 bg-layer border border-layer-line rounded-lg sm:text-sm text-foreground placeholder:text-muted-foreground-1 focus:outline-hidden focus:border-primary-focus focus:ring-1 focus:ring-primary-focus disabled:opacity-50 disabled:pointer-events-none"
             />
             {options.length > 2 && (
               <button
