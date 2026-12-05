@@ -21,7 +21,9 @@ const questionSchema = z.object({
     QUESTION_TYPES.TRUE_FALSE,
   ]),
   question: z.string().min(3, "La pregunta debe tener al menos 3 caracteres."),
-  imageUrl: z.string().url("La imagen debe ser una URL válida.").optional(),
+  // `null` = sin imagen. No se usa `undefined` porque react-hook-form lo
+  // ignora y vuelve al valor anterior (la imagen no se podía quitar).
+  imageUrl: z.string().url("La imagen debe ser una URL válida.").nullable(),
   options: z.array(z.string()),
   correctAnswer: z.string(),
   score: z.number().int().min(1, "El puntaje debe ser mayor a 0."),

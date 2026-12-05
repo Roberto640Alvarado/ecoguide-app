@@ -90,7 +90,7 @@ export default function TestConfigPage() {
                     questions: test.questions.map((question) => ({
                       type: question.type ?? QUESTION_TYPES.MULTIPLE_CHOICE,
                       question: question.question,
-                      imageUrl: question.imageUrl ?? undefined,
+                      imageUrl: question.imageUrl ?? null,
                       options:
                         question.options.length > 0 ? question.options : ["", ""],
                       correctAnswer: question.correctAnswer,

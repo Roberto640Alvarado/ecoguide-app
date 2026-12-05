@@ -39,7 +39,7 @@ interface QuestionBuilderProps {
 export const EMPTY_QUESTION: QuestionFormValues = {
   type: QUESTION_TYPES.MULTIPLE_CHOICE,
   question: "",
-  imageUrl: undefined,
+  imageUrl: null,
   options: ["", ""],
   correctAnswer: "",
   score: 1,
@@ -202,8 +202,9 @@ function QuestionCard({
           name={`questions.${index}.imageUrl`}
           render={({ field }) => (
             <SingleImageUploader
-              image={field.value}
-              onChange={field.onChange}
+              image={field.value ?? undefined}
+              // Al quitar la imagen se guarda `null` (ver test.schema.ts).
+              onChange={(image) => field.onChange(image ?? null)}
               error={questionErrors?.imageUrl?.message}
               isUploading={uploadImage.isPending}
               onUpload={(file, onUploaded) =>
