@@ -10,7 +10,7 @@ import { EcoGuideAvatar } from "@/components/ui/eco-guide-avatar";
 import { SessionCompleteActions } from "@/components/ui/session-complete-actions";
 import { cn } from "@/lib/utils";
 import { useLanguageStore } from "@/store/language-store";
-import { useTranslatedText } from "@/features/translation/hooks/use-translated-texts";
+import { useAutoTranslatedText } from "@/features/translation/hooks/use-translated-texts";
 import { useSendMessage } from "../hooks/use-send-message";
 import { useFinishConversation } from "../hooks/use-finish-conversation";
 import { groupChatMessages } from "../utils/group-chat-messages";
@@ -71,7 +71,7 @@ export function ChatWindow({
 
   const isFinished = !!conversation.endedAt;
   const isTyping = sendMessage.isPending;
-  const translatedFeedback = useTranslatedText(conversation.feedback ?? "");
+  const translatedFeedback = useAutoTranslatedText(conversation.feedback ?? "");
 
   const items = useMemo(
     () =>

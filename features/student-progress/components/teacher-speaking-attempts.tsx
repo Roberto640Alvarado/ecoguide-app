@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Spinner } from "@heroui/react";
 import { ChevronDown, Mic } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
+import { AutoTranslatedText } from "@/features/translation/components/auto-translated-text";
 import { useSpeakingResultsForStudent } from "@/features/speaking-results/hooks/use-speaking-results-for-student";
 
 interface TeacherSpeakingAttemptsProps {
@@ -135,7 +136,7 @@ export function TeacherSpeakingAttempts({
                         <p className="text-xs font-semibold text-accent-soft-foreground">
                           {en ? "AI feedback" : "Retroalimentación de IA"}
                         </p>
-                        <p className="text-foreground">{item.feedback}</p>
+                        <AutoTranslatedText text={item.feedback} className="text-foreground" />
                       </div>
                     )}
                   </div>

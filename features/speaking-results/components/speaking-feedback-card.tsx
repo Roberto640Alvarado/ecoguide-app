@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { MessagesSquare, Sparkles } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
-import { useTranslatedText } from "@/features/translation/hooks/use-translated-texts";
+import { useAutoTranslatedText } from "@/features/translation/hooks/use-translated-texts";
 import type { SpeakingResult } from "../types/speaking-result.types";
 
 interface SpeakingFeedbackCardProps {
@@ -26,7 +26,7 @@ function scoreColorClass(score: number) {
 export function SpeakingFeedbackCard({ result }: SpeakingFeedbackCardProps) {
   const language = useLanguageStore((state) => state.language);
   const en = language === "en";
-  const translatedFeedback = useTranslatedText(result.feedback ?? "");
+  const translatedFeedback = useAutoTranslatedText(result.feedback ?? "");
 
   return (
     <motion.div

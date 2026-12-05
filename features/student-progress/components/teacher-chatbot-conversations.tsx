@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Spinner } from "@heroui/react";
 import { Bot, ChevronDown, User } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
+import { AutoTranslatedText } from "@/features/translation/components/auto-translated-text";
 import { useConversationsForStudent } from "@/features/chatbot-conversations/hooks/use-conversations-for-student";
 import { useConversationForTeacher } from "@/features/chatbot-conversations/hooks/use-conversation-for-teacher";
 
@@ -139,7 +140,7 @@ export function TeacherChatbotConversations({
                             <p className="text-xs font-semibold text-accent-soft-foreground">
                               {en ? "General feedback" : "Retroalimentación general"}
                             </p>
-                            <p className="text-foreground">{detail.feedback}</p>
+                            <AutoTranslatedText text={detail.feedback} className="text-foreground" />
                           </div>
                         )}
                       </>

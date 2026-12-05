@@ -6,6 +6,7 @@ import { CalendarClock, MessagesSquare, Sparkles } from "lucide-react";
 import { Spinner } from "@heroui/react";
 import { FormModal } from "@/components/ui/form-modal";
 import { useLanguageStore } from "@/store/language-store";
+import { AutoTranslatedText } from "@/features/translation/components/auto-translated-text";
 import { useSpeakingResultsByArea } from "../hooks/use-speaking-results-by-area";
 import { SpeakingTurnBubble } from "./speaking-turn-bubble";
 import type { SpeakingResult } from "../types/speaking-result.types";
@@ -47,9 +48,10 @@ function PracticeDetail({
               </span>
             )}
           </div>
-          <p className="text-sm leading-relaxed text-foreground">
-            {item.feedback}
-          </p>
+          <AutoTranslatedText
+            text={item.feedback}
+            className="text-sm leading-relaxed text-foreground"
+          />
         </div>
       )}
 
@@ -140,12 +142,18 @@ export function SpeakingHistoryList({
                       )}
                     </div>
 
-                    <p className="line-clamp-2 text-sm text-foreground">
-                      {item.feedback ??
-                        (en
+                    {item.feedback ? (
+                      <AutoTranslatedText
+                        text={item.feedback}
+                        className="line-clamp-2 text-sm text-foreground"
+                      />
+                    ) : (
+                      <p className="line-clamp-2 text-sm text-foreground">
+                        {en
                           ? "No feedback available."
-                          : "Sin retroalimentación disponible.")}
-                    </p>
+                          : "Sin retroalimentación disponible."}
+                      </p>
+                    )}
 
                     <p className="mt-auto text-xs font-medium text-muted">
                       {en
